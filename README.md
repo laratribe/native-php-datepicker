@@ -1,89 +1,180 @@
-# laratribe/native-datepicker
+# Native Date Picker for NativePHP Mobile
 
-A native date picker **EDGE component** for [NativePHP Mobile v4](https://nativephp.com/docs/mobile/4) with two modes:
+[![Latest Version on Packagist](https://img.shields.io/packagist/v/laratribe/native-datepicker.svg?style=flat-square)](https://packagist.org/packages/laratribe/native-datepicker)
+[![GitHub Tests](https://img.shields.io/github/actions/workflow/status/laratribe/native-php-datepicker/tests.yml?branch=main&label=tests&style=flat-square)](https://github.com/laratribe/native-php-datepicker/actions)
+[![Total Downloads](https://img.shields.io/packagist/dt/laratribe/native-datepicker.svg?style=flat-square)](https://packagist.org/packages/laratribe/native-datepicker)
+[![License](https://img.shields.io/packagist/l/laratribe/native-datepicker.svg?style=flat-square)](LICENSE)
+[![NativePHP Mobile](https://img.shields.io/badge/NativePHP%20Mobile-v4.0-blue.svg?style=flat-square)](https://nativephp.com/docs/mobile/4)
+[![PHP Version](https://img.shields.io/badge/PHP-%5E8.2-777BB4.svg?style=flat-square)](https://php.net)
 
-- **`compact`** (default) — a month calendar grid: SwiftUI `DatePicker(.graphical)` on iOS, Material3 `DatePicker` on Android.
-- **`wheel`** — a day / month / year drum: SwiftUI `Picker(.wheel)` on iOS, a snapping Compose wheel on Android.
+A native date picker **EDGE component** for [NativePHP Mobile v4](https://nativephp.com/docs/mobile/4). It renders real, high-performance native OS controls on both iOS and Android—**not a web view or HTML input**.
 
-Both render as real native UI — not a web view.
+---
 
-Requires NativePHP Mobile **v4** and `nativephp/mobile-ui` **0.8**.
+## 🌟 Highlights
 
-The tag is `<native:laratribe-date-picker>` (element type `laratribe_date_picker`) because `nativephp/mobile-ui` already registers its own `date_picker` / `<native:date-picker>`.
+- **100% Native UI**:
+  - **iOS**: Rendered using SwiftUI `DatePicker(.graphical)` and `Picker(.wheel)`.
+  - **Android**: Rendered using Jetpack Compose Material 3 `DatePicker` and snapping drum wheels.
+- **Two Display Modes (`mode`)**:
+  - `compact` *(default)*: Month calendar grid for quick date browsing.
+  - `wheel`: Smooth day / month / year drum wheels with haptic snapping.
+- **Two Presentation Styles (`presentation`)**:
+  - `field` *(default)*: An interactive trigger input that opens a native sheet (iOS) or modal dialog (Android).
+  - `inline`: Embedded directly within your screen layout.
+- **Two-Way Data Binding**: Seamless integration with `native:model` and `native:model.live`.
+- **Date Constraints**: Set `min-date` and `max-date` down to the exact day (e.g., `max-date="today"`), with automatic year-range clamping.
+- **Timezone-Aware "Today"**: Guarantees that "today" resolves accurately across client and server clocks.
+- **Internationalization**: Localize month names via BCP-47 locale tags (`en`, `fr-FR`, `ja`, etc.) while keeping consistent PHP data formats.
+- **Theme & Design Tokens**: Automatically inherits NativePHP light/dark UI tokens or accepts custom hex color overrides.
+- **Built-in Accessibility**: Native screen reader (`VoiceOver` and `TalkBack`) labels and hints.
 
-## Install
+> **Why `<native:laratribe-date-picker>`?**  
+> `nativephp/mobile-ui` already claims the default `date_picker` element. This package uses the `laratribe_date_picker` element type and `<native:laratribe-date-picker>` Blade tag to avoid namespace conflicts.
 
-Composer require is not enough. Register the plugin, then rebuild so Kotlin/Swift are compiled in.
+---
+
+## 📋 Requirements
+
+| Dependency | Minimum Version |
+| --- | --- |
+| **PHP** | `^8.2` |
+| **NativePHP Mobile** | `^4.0` |
+| **nativephp/mobile-ui** | `^0.8` |
+| **iOS** | `16.0+` |
+| **Android** | `API 26+` (Android 8.0 Oreo) |
+
+---
+
+## 🚀 Installation
+
+### 1. Install via Composer
+
+Install the package via Composer:
 
 ```bash
 composer require laratribe/native-datepicker
+```
+
+> **Installing directly from GitHub repository:**  
+> If the package is not yet published on Packagist or you are using the repository directly, add the VCS repository to your root `composer.json`:
+> ```json
+> {
+>     "repositories": [
+>         {
+>             "type": "vcs",
+>             "url": "https://github.com/laratribe/native-php-datepicker.git"
+>         }
+>     ]
+> }
+> ```
+> Then run:
+> ```bash
+> composer require laratribe/native-datepicker:dev-main
+> ```
+
+### 2. Register Plugin & Publish Assets
+
+Register the plugin in your NativePHP application:
+
+```bash
+# Publish plugin configuration (optional)
 php artisan vendor:publish --tag=date-picker-config
+
+# Ensure plugins provider is published
 php artisan vendor:publish --tag=nativephp-plugins-provider
+
+# Register and validate the plugin
 php artisan native:plugin:register laratribe/native-datepicker
 php artisan native:plugin:validate
 php artisan native:plugin:list
 ```
 
-Rebuild the native app (`ios` or `android`):
+### 3. Build & Run the Native App
+
+Because this plugin contains native Kotlin and Swift code, you must rebuild the application:
 
 ```bash
+# Run on iOS simulator or device
 php artisan native:run ios
-# or
+
+# Or run on Android emulator or device
 php artisan native:run android
 ```
 
-PHP-only changes hot-reload. Native renderer changes need `native:run` again. Manifest/native path changes may need `php artisan native:install --force`.
+> **Note on Hot Reloading:**  
+> PHP and Blade changes will hot-reload instantly. However, changes to native renderer source code, the manifest, or plugin registration require re-running `native:run` (or `php artisan native:install --force`).
 
-### Local path (plugin development)
+---
 
-```json
-{
-    "repositories": [
-        { "type": "path", "url": "packages/laratribe/native-datepicker" }
-    ]
-}
-```
+## ⚙️ Configuration
 
-```bash
-composer require laratribe/native-datepicker:@dev
-php artisan vendor:publish --tag=date-picker-config
-php artisan vendor:publish --tag=nativephp-plugins-provider
-php artisan native:plugin:register laratribe/native-datepicker
-php artisan native:plugin:validate
-php artisan native:plugin:list
-```
-
-## Configuration
-
-Publish the configuration file (optional, to customize defaults):
+Publish the config file to customize package defaults:
 
 ```bash
 php artisan vendor:publish --tag=date-picker-config
 ```
 
-This creates `config/date-picker.php`. Leave `theme` keys `null` to inherit Native UI light tokens (`surface`, `outline`, `primary`, …). Set hex values only to override.
-
-## Usage
-
-```blade
-<native:laratribe-date-picker
-    native:model="birthday"
-    label="Birthday"
-    title="Select date"
-    format="Y-m-d"
-    mode="compact"
-    presentation="field"
-    confirm-label="Done"
-    a11y-label="Birthday"
-/>
-```
+This creates `config/date-picker.php`:
 
 ```php
+return [
+    /*
+    | Default mode: 'compact' (calendar grid) or 'wheel' (day/month/year drum).
+    | Default presentation: 'field' (input + sheet/dialog) or 'inline'.
+    */
+    'mode' => 'compact',
+    'presentation' => 'field',
+
+    'year_start' => 1990,
+    'year_end' => null, // Defaults to current year + 20
+    'format' => 'Y-m-d',
+
+    /*
+    | Leave keys null to inherit Native UI light/dark tokens.
+    | Specify hex colors to override.
+    */
+    'theme' => [
+        'bg' => null,
+        'card' => null,
+        'border' => null,
+        'text' => null,
+        'muted' => null,
+        'muted_2' => null,
+        'accent' => null,
+    ],
+
+    /*
+    | Sizing options for wheel mode (density-independent dp/pt).
+    */
+    'size' => [
+        'row_height' => 44,
+        'visible_items' => 5, // Clamped to 3, 5, or 7
+        'wheel_height' => null,
+        'card_padding' => 16,
+        'corner_radius' => 20,
+        'selected_font' => 20,
+        'muted_font' => 15,
+    ],
+];
+```
+
+---
+
+## 💡 Usage
+
+### Basic Example
+
+Bind the date picker directly to a property in your `NativeComponent`:
+
+```php
+namespace App\Native\Screens;
+
 use Native\Mobile\Edge\NativeComponent;
 
 class ProfileScreen extends NativeComponent
 {
-    public string $birthday = '2026-07-16';
+    public string $birthday = '2000-01-15';
 
     public function render()
     {
@@ -92,184 +183,270 @@ class ProfileScreen extends NativeComponent
 }
 ```
 
-### Modes and presentation
-
-| Attribute | Values | Default |
-| --- | --- | --- |
-| `mode` | `compact` (calendar grid), `wheel` (day/month/year drum) | `compact` |
-| `presentation` | `field` (trigger field that opens a sheet/dialog), `inline` (picker drawn in the layout) | `field` |
-
-```blade
-{{-- Calendar inside a dialog (default) --}}
-<native:laratribe-date-picker native:model="startsOn" />
-
-{{-- Wheels drawn inline, with the Today / Cancel / Done footer --}}
-<native:laratribe-date-picker native:model="birthday" mode="wheel" presentation="inline" />
-```
-
-Both defaults can be changed in `config/date-picker.php` (`mode`, `presentation`).
-
-`native:model` commits when the user taps **Done**, in the dialog or in the inline footer. Use plain `native:model` or `native:model.live` — `.blur` / `.debounce` are rejected outright (no silent no-op).
-
-Value is **empty** (`''`) when `value`/`native:model` is left unbound — the wheels still visually center on today, but nothing is committed until the user confirms, so "not selected" stays distinguishable from a real date. Pass `default-to-today` to opt into committing today automatically instead. Theme `null` inherits Native UI light tokens; paste a hex or `:colors` to override.
-
-### Events
+In your Blade view (`resources/views/native/profile.blade.php`):
 
 ```blade
 <native:laratribe-date-picker
-    on-change="handleChange"
-    on-done="handleDone"
-    on-cancel="handleCancel"
+    native:model="birthday"
+    label="Birth Date"
+    title="Select your birthday"
+    format="Y-m-d"
+    mode="compact"
+    presentation="field"
+    confirm-label="Confirm"
+    a11y-label="Select your birthday"
 />
 ```
 
-- `on-change="method"` — fires when a date is confirmed (optional; `native:model` already syncs).
-- `on-done="method"` — **Done** (fires unconditionally on confirmation).
-- `on-cancel="method"` — **Cancel**.
+---
 
-`_change` / `_done` / `_cancel` still work underneath (that's the literal
-attribute name the element receives) but `on-*` is the documented, intended
-spelling — use it in new code.
+## 📖 In-Depth Examples
 
-Each handler receives a `string $value` in the picker’s `format` (default `Y-m-d`).
+### 1. Modes & Presentations
 
-> **Note on reverting to the initial date:**
-> If a user opens the picker, moves to another year/date, and then scrolls back to the initial date (e.g. `2026`), `native:model` / `on-change` treats it as unchanged (`newValue === oldValue`) and will not fire. Use `on-done="handleDone"` whenever you need logic, validation, or state updates to run on every confirmation, even if the value is unchanged:
->
-> ```blade
-> <native:laratribe-date-picker
->     :value="$birthday"
->     on-done="handleDateConfirmed"
-> />
-> ```
->
-> ```php
-> public function handleDateConfirmed(string $date): void
-> {
->     $this->birthday = $date;
->     // Runs reliably on every Done tap
-> }
-> ```
-
-### Year range
+You can mix and match `mode` and `presentation`:
 
 ```blade
-<native:laratribe-date-picker year-start="2020" year-end="2035" />
+{{-- 1. Calendar inside a modal dialog / bottom sheet (Default) --}}
+<native:laratribe-date-picker
+    native:model="appointmentDate"
+    mode="compact"
+    presentation="field"
+    label="Appointment Date"
+/>
+
+{{-- 2. Drum wheels drawn inline with a footer (Today / Cancel / Done) --}}
+<native:laratribe-date-picker
+    native:model="birthday"
+    mode="wheel"
+    presentation="inline"
+    :visible-items="5"
+/>
+
+{{-- 3. Drum wheels opened via a trigger field --}}
+<native:laratribe-date-picker
+    native:model="deliveryDate"
+    mode="wheel"
+    presentation="field"
+    placeholder="Choose Delivery Date"
+/>
 ```
 
-Defaults: `config('date-picker.year_start')` (1990) through current year + 20.
+---
 
-### Min / max date
+### 2. Constraining Dates (`min-date` & `max-date`)
 
-`year-start`/`year-end` only bound the year (the year wheel, or the calendar's year list). To cap the actual selectable
-day — "not after today", "18 years ago or earlier", a booking window, etc. —
-use `min-date` / `max-date` instead. They accept the same formats as `value`,
-including `today`, and are enforced down to the day on both platforms:
+Bound selectable dates down to the exact day. Useful for age verification or disabling past/future dates:
 
 ```blade
-<native:laratribe-date-picker max-date="today" />
+{{-- Age restriction: Must be at least 18 years old and not in the future --}}
+<native:laratribe-date-picker
+    native:model="birthDate"
+    label="Birthday"
+    :max-date="now()->subYears(18)->toDateString()"
+    year-start="1940"
+/>
 
-<native:laratribe-date-picker min-date="{{ now()->subYears(18)->toDateString() }}" max-date="today" />
+{{-- Booking: Only future dates within the next 30 days --}}
+<native:laratribe-date-picker
+    native:model="checkIn"
+    min-date="today"
+    :max-date="now()->addDays(30)->toDateString()"
+    timezone="America/New_York"
+/>
 ```
 
-If `year-start`/`year-end` are also set, they're narrowed to fit inside
-`min-date`/`max-date` automatically so the year wheel can never land on a year
-the day/month wheels would then clamp back out of. `min-date` after `max-date`
-throws.
+> **Automatic Clamping**: When `min-date` or `max-date` are supplied, `year-start` and `year-end` are automatically adjusted so that the user cannot scroll the year wheel outside the valid day range.
 
-### Timezone
+---
 
-`min-date="today"`, `max-date="today"`, and the native "Today" button all
-resolve "today" from `timezone` (IANA name, e.g. `Asia/Kolkata`) instead of
-PHP's UTC normalization disagreeing with whatever clock the device is set to.
-Defaults to `UTC` on both sides if omitted:
+### 3. Date Formats & Timezones
 
-```blade
-<native:laratribe-date-picker max-date="today" timezone="Asia/Kolkata" />
-```
+#### Supported Formats
+Supports PHP `date()` format tokens (`Y`, `m`, `d`) with common separators (`-`, `/`, `.`, or space), as well as standard aliases:
 
-### Format
-
-PHP `date()` tokens (`Y-m-d`) or aliases: `YYYY-MM-DD`, `DD-MM-YYYY`, `MM-DD-YYYY`, and `/` or `.` variants.
-Only `Y`, `m`, `d`, and separators (`-` `/` `.` ` `) are supported — anything
-else (e.g. stray `j`, `n`, `y`) throws immediately in PHP rather than
-reaching the device and parsing incorrectly there.
-
-### Locale
-
-`locale` only changes the month and weekday names shown in the picker (`en`,
-`fr-FR`, `ja`, …). The value committed over the bridge always stays in `format` (default
-`Y-m-d`), so parsing on the PHP side never has to account for locale:
-
-```blade
-<native:laratribe-date-picker locale="fr-FR" />
-```
-
-### Colors
-
-Omitted keys use `config('date-picker.theme')`, then `config/native-ui.php` light tokens (`surface`, `outline`, `primary`, …).
+- `Y-m-d` or `YYYY-MM-DD` (e.g. `2026-07-16`)
+- `d-m-Y` or `DD-MM-YYYY` (e.g. `16-07-2026`)
+- `m/d/Y` or `MM/DD/YYYY` (e.g. `07/16/2026`)
+- `d.m.Y` or `DD.MM.YYYY` (e.g. `16.07.2026`)
 
 ```blade
 <native:laratribe-date-picker
+    native:model="bookingDate"
+    format="d/m/Y"
+/>
+```
+
+> **Strict Validation:** Unrecognized format tokens (like `j`, `n`, `y`) will immediately throw an `InvalidArgumentException` in PHP to avoid silent parsing errors on native devices.
+
+#### Timezone Handling
+Pass an IANA timezone to prevent mismatch between client device time and UTC server calculations:
+
+```blade
+<native:laratribe-date-picker
+    max-date="today"
+    timezone="Asia/Kolkata"
+/>
+```
+
+---
+
+### 4. Localization (`locale`)
+
+Localize month and weekday labels on the native picker using standard BCP-47 locale tags. The committed value sent to your PHP component always preserves the designated `format`:
+
+```blade
+<native:laratribe-date-picker
+    native:model="date"
+    locale="fr-FR"
+/>
+```
+
+---
+
+### 5. Event Handling (`on-change`, `on-done`, `on-cancel`)
+
+```blade
+<native:laratribe-date-picker
+    native:model="eventDate"
+    on-change="handleDateChanged"
+    on-done="handleConfirmed"
+    on-cancel="handleCancelled"
+/>
+```
+
+In your `NativeComponent`:
+
+```php
+public function handleDateChanged(string $value): void
+{
+    // Fires when the value changes and is confirmed
+}
+
+public function handleConfirmed(string $value): void
+{
+    // Fires whenever Done is tapped, even if the user re-selected the current value
+}
+
+public function handleCancelled(): void
+{
+    // Fires when the sheet/dialog is dismissed or Cancel is tapped
+}
+```
+
+> **Why use `on-done`?**  
+> If a user opens the picker, navigates around, and selects the same date they started with, `native:model` and `on-change` will not fire because the value did not change (`oldValue === newValue`). Use `on-done` if you need custom logic to execute every time the user taps Done.
+
+---
+
+### 6. Custom Colors & Sizing
+
+You can override colors and sizing either via config or inline per tag:
+
+```blade
+<native:laratribe-date-picker
+    mode="wheel"
+    :row-height="48"
+    :visible-items="5"
+    :card-padding="20"
+    :corner-radius="16"
     :colors="[
         'card' => '#FFFFFF',
-        'accent' => '#2563EB',
+        'border' => '#E5E7EB',
+        'text' => '#111827',
+        'accent' => '#3B82F6',
     ]"
 />
 ```
 
-Keys: `bg`, `card`, `border`, `text`, `muted`, `muted_2`, `accent`.
+- **`visible-items`**: Clamped to **3, 5, or 7** to preserve vertical centering and optical balance.
+- **Theme keys**: `bg`, `card`, `border`, `text`, `muted`, `muted_2`, and `accent`.
 
-### Size
+---
 
-Values are density-independent (`dp` / `pt`). They do **not** auto-grow on tablets.
-`card-padding` and `corner-radius` apply to both modes; the rest only affect `wheel` mode.
+## 📑 Attributes Reference
 
-```blade
-<native:laratribe-date-picker
-    :row-height="44"
-    :visible-items="5"
-    :card-padding="16"
-/>
-```
+| Attribute | Type | Default | Description |
+| --- | --- | --- | --- |
+| `native:model` | `string` | `null` | Two-way data binding property name in your `NativeComponent`. |
+| `value` | `string` | `''` | Initial date value (if not using `native:model`). |
+| `mode` | `string` | `'compact'` | Display style: `'compact'` (month calendar grid) or `'wheel'` (drum picker). |
+| `presentation` | `string` | `'field'` | Presentation mode: `'field'` (trigger field + dialog/sheet) or `'inline'`. |
+| `label` | `string` | `''` | Floating label text above the field. |
+| `title` | `string` | `'Select date'` | Header title shown in the dialog/sheet. |
+| `placeholder` | `string` | `format` | Placeholder text when no date is selected. |
+| `format` | `string` | `'Y-m-d'` | PHP date pattern (`Y`, `m`, `d` tokens only) or aliases (`YYYY-MM-DD`, etc.). |
+| `min-date` | `string` | `null` | Minimum selectable date (e.g. `'2020-01-01'` or `'today'`). |
+| `max-date` | `string` | `null` | Maximum selectable date (e.g. `'2030-12-31'` or `'today'`). |
+| `year-start` | `int` | `1990` | Lower bound for year picker. |
+| `year-end` | `int` | `current + 20` | Upper bound for year picker. |
+| `timezone` | `string` | `'UTC'` | IANA timezone used to evaluate `'today'`. |
+| `locale` | `string` | Device locale | BCP-47 tag for localizing month names (e.g. `'en'`, `'fr-FR'`, `'de'`). |
+| `default-to-today` | `bool` | `false` | When true, commits today's date if value is unbound. Otherwise value remains empty until confirmed. |
+| `confirm-label` | `string` | `'Done'` | Text for the confirmation button. |
+| `cancel-label` | `string` | `'Cancel'` | Text for the cancellation button. |
+| `show-footer` | `bool` | `true` in inline | Whether to show the footer with Today/Cancel/Done buttons. |
+| `:colors` | `array` | `[]` | Color overrides (`card`, `border`, `text`, `muted`, `accent`, etc.). |
+| `:row-height` | `int` | `44` | Row height in points/density-independent pixels (`wheel` mode). |
+| `:visible-items` | `int` | `5` | Number of visible items (`3`, `5`, or `7`). |
+| `:card-padding` | `int` | `16` | Internal padding of the picker container. |
+| `:corner-radius` | `int` | `20` | Rounded corner radius in dp/pt. |
+| `on-change` | `string` | `null` | Component method to call when date changes upon confirmation. |
+| `on-done` | `string` | `null` | Component method to call unconditionally when Done is tapped. |
+| `on-cancel` | `string` | `null` | Component method to call when dismissed or cancelled. |
+| `a11y-label` | `string` | `label` | Screen reader accessibility label (`VoiceOver` / `TalkBack`). |
+| `a11y-hint` | `string` | `null` | Screen reader accessibility hint. |
 
-`visible-items` is clamped to **3, 5, or 7**. `wheel-height` defaults to `row-height × visible-items`.
+---
 
-`:size="['row_height' => 52, 'visible_items' => 7]"` also works. Per-attribute props override `:size`, which overrides config.
+## 🧪 Testing
 
-`class="w-full"` only stretches the **trigger field** (`presentation="field"`).
-
-## JavaScript / web view
-
-This plugin has **no bridge API**. Do not import it from Vue/React. Use the EDGE tag in a `NativeComponent`.
-
-## Tests
-
-Pest examples live in `tests/` and are meant to run inside a NativePHP Laravel app (`Native::test()`).
-
-Copy-paste starting point for a host app:
+Write tests for your screens using `Native::test()`:
 
 ```php
 use Native\Mobile\Testing\Native;
+use App\Native\Screens\ProfileScreen;
 
-it('renders the bound date', function () {
+it('renders date picker with correct value', function () {
     Native::test(ProfileScreen::class)
         ->assertElement('laratribe_date_picker', function ($node) {
-            return $node['props']['value'] === '2026-07-16';
+            return $node['props']['value'] === '2000-01-15'
+                && $node['props']['mode'] === 'compact';
         });
 });
 ```
 
+To run unit tests inside this package:
+
+```bash
+composer test
+```
+
+---
+
+## ❓ FAQ & Troubleshooting
+
+#### 1. Why do `.lazy`, `.debounce`, or `.blur` throw an error?
+Date pickers in NativePHP commit their state when the user taps **Done**. Modifiers like `native:model.blur` or `native:model.debounce` do not apply and will throw an `InvalidArgumentException` rather than failing silently. Use plain `native:model` or `native:model.live`.
+
+#### 2. Can I use this in React or Vue?
+No. This plugin is built as an **EDGE native component** for NativePHP Mobile screens. It contains no web view or JavaScript bridge API.
+
+#### 3. Why is my selected date empty when the form loads?
+By default, if no initial value is bound to `native:model`, the wire value is left as empty string (`''`) so your application can distinguish between "user made no selection" and a real date. To automatically commit today's date when unbound, add `default-to-today="true"`.
+
+---
+
 ## 👤 Author
 
 **Vishal Tiwadi**
-
 - GitHub: [@Vishal09Software](https://github.com/Vishal09Software)
 - Email: [vishaltiwadi09@gmail.com](mailto:vishaltiwadi09@gmail.com)
 
-If you find this package useful, please consider starring the repository on GitHub!
+If you find this package useful, please give it a ⭐️ on [GitHub](https://github.com/laratribe/native-php-datepicker)!
 
-## License
+---
 
-MIT
+## 📄 License
 
+The MIT License (MIT). Please see [License File](LICENSE) for more information.
