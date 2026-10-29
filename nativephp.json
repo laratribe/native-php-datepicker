@@ -1,0 +1,23 @@
+{
+    "namespace": "LaratribeDatePicker",
+    "platforms": [
+        "android",
+        "ios"
+    ],
+    "components": [
+        {
+            "type": "laratribe_date_picker",
+            "element": "Laratribe\\DatePicker\\Elements\\DatePicker",
+            "blade": "Laratribe\\DatePicker\\Components\\DatePicker",
+            "android_renderer": "com.laratribe.plugins.datepicker.ui.LaratribeDatePickerRenderer",
+            "ios_renderer": "LaratribeDatePickerRenderer",
+            "self_closing": true
+        }
+    ],
+    "android": {
+        "min_version": 26
+    },
+    "ios": {
+        "min_version": "16.0"
+    }
+}
