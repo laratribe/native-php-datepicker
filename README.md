@@ -4,8 +4,8 @@
 [![GitHub Tests](https://img.shields.io/github/actions/workflow/status/laratribe/native-php-datepicker/tests.yml?branch=main&label=tests&style=flat-square)](https://github.com/laratribe/native-php-datepicker/actions)
 [![Total Downloads](https://img.shields.io/packagist/dt/laratribe/native-datepicker.svg?style=flat-square)](https://packagist.org/packages/laratribe/native-datepicker)
 [![License](https://img.shields.io/packagist/l/laratribe/native-datepicker.svg?style=flat-square)](LICENSE)
-[![NativePHP Mobile](https://img.shields.io/badge/NativePHP%20Mobile-v4.0-blue.svg?style=flat-square)](https://nativephp.com/docs/mobile/4)
-[![PHP Version](https://img.shields.io/badge/PHP-%5E8.2-777BB4.svg?style=flat-square)](https://php.net)
+[![NativePHP Mobile](https://img.shields.io/badge/NativePHP%20Mobile-v4.7-blue.svg?style=flat-square)](https://nativephp.com/docs/mobile/4)
+[![PHP Version](https://img.shields.io/badge/PHP-%5E8.3-777BB4.svg?style=flat-square)](https://php.net)
 
 A native date picker **EDGE component** for [NativePHP Mobile v4](https://nativephp.com/docs/mobile/4). It renders real, high-performance native OS controls on both iOS and Android—**not a web view or HTML input**.
 
@@ -38,9 +38,9 @@ A native date picker **EDGE component** for [NativePHP Mobile v4](https://native
 
 | Dependency | Minimum Version |
 | --- | --- |
-| **PHP** | `^8.2` |
-| **NativePHP Mobile** | `^4.0` |
-| **nativephp/mobile-ui** | `^0.8` |
+| **PHP** | `^8.3` |
+| **NativePHP Mobile** | `^4.7` |
+| **nativephp/mobile-ui** | `^0.9` |
 | **iOS** | `16.0+` |
 | **Android** | `API 26+` (Android 8.0 Oreo) |
 
@@ -339,7 +339,48 @@ public function handleCancelled(): void
 
 ---
 
-### 6. Custom Colors & Sizing
+### 6. Validation Errors (`error`, `supporting`, `error-for`)
+
+On a screen that uses NativePHP's `ValidatesInput`, the picker shows the first validation message for the field it is bound to. It gets a red border, and the message replaces the `supporting` text. This works the same way as mobile-ui's own form controls.
+
+```php
+use Native\Mobile\Edge\Concerns\ValidatesInput;
+
+class BookingScreen extends NativeComponent
+{
+    use ValidatesInput;
+
+    public string $checkIn = '';
+
+    protected function rules(): array
+    {
+        return ['checkIn' => 'required|date|after_or_equal:today'];
+    }
+
+    public function save(): void
+    {
+        $this->validate();
+        // ...
+    }
+}
+```
+
+```blade
+<native:laratribe-date-picker
+    native:model="checkIn"
+    label="Check-in"
+    supporting="The day you arrive"
+    min-date="today"
+/>
+```
+
+- The field comes from `native:model`. Use `error-for="field"` to point at a different field, or when the picker isn't bound.
+- An authored `error` attribute always wins over a validation message: `:error="true" supporting="Pick a weekday"`.
+- `disabled` greys the picker out and stops it from opening or changing.
+
+---
+
+### 7. Custom Colors & Sizing
 
 You can override colors and sizing either via config or inline per tag:
 
@@ -394,8 +435,12 @@ You can override colors and sizing either via config or inline per tag:
 | `on-change` | `string` | `null` | Component method to call when date changes upon confirmation. |
 | `on-done` | `string` | `null` | Component method to call unconditionally when Done is tapped. |
 | `on-cancel` | `string` | `null` | Component method to call when dismissed or cancelled. |
+| `supporting` | `string` | `''` | Helper text under the picker. Drawn in the error colour while `error` is on. |
+| `error` | `bool` | `false` | Marks the picker as invalid. Set automatically from the screen's validation errors (see `error-for`). |
+| `error-for` | `string` | `native:model` field | The validation field whose first message turns on `error` and replaces `supporting`. |
+| `disabled` | `bool` | `false` | Greys the picker out and stops it from opening or changing. |
 | `a11y-label` | `string` | `label` | Screen reader accessibility label (`VoiceOver` / `TalkBack`). |
-| `a11y-hint` | `string` | `null` | Screen reader accessibility hint. |
+| `a11y-hint` | `string` | error message | Screen reader accessibility hint. While `error` is on and no hint is set, the error message is read out. |
 
 ---
 
@@ -416,9 +461,10 @@ it('renders date picker with correct value', function () {
 });
 ```
 
-To run unit tests inside this package:
+To run this package's own tests (they boot a Laravel app with Orchestra Testbench):
 
 ```bash
+composer install
 composer test
 ```
 

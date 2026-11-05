@@ -41,6 +41,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.layout.layout
@@ -118,6 +120,9 @@ object LaratribeDatePickerRenderer {
         }
         val showFooter = p.getBool("show_footer", presentation == "inline")
         val a11yLabel = p.getString("a11y_label").ifEmpty { label.ifEmpty { title } }
+        val isError = p.getBool("is_error", false)
+        val supporting = p.getString("supporting")
+        val disabled = p.getBool("disabled", false)
         val isWheel = mode == "wheel"
         val asField = presentation != "inline"
 
@@ -189,6 +194,9 @@ object LaratribeDatePickerRenderer {
                         value = shown,
                         onValueChange = {},
                         readOnly = true,
+                        enabled = !disabled,
+                        isError = isError,
+                        supportingText = if (supporting.isEmpty()) null else ({ Text(supporting) }),
                         placeholder = { Text(placeholder) },
                         trailingIcon = {
                             MaterialIcon(
@@ -206,18 +214,22 @@ object LaratribeDatePickerRenderer {
                             unfocusedBorderColor = theme.outline,
                             focusedPlaceholderColor = theme.onSurfaceVariant,
                             unfocusedPlaceholderColor = theme.onSurfaceVariant,
+                            disabledBorderColor = theme.outline.copy(alpha = 0.5f),
+                            errorBorderColor = theme.destructive,
+                            errorSupportingTextColor = theme.destructive,
+                            errorTrailingIconColor = theme.destructive,
                         ),
                     )
                     Box(
                         Modifier
                             .matchParentSize()
-                            .clickable {
+                            .clickable(enabled = !disabled) {
                                 draftDate = parseDate(committed, pattern)
                                 showDialog = true
                             }
                     )
                 }
-            } else {
+            } else Box(modifier = Modifier.alpha(if (disabled) 0.6f else 1f)) {
                 PickerCard(
                     isWheel = isWheel,
                     title = title,
@@ -243,6 +255,32 @@ object LaratribeDatePickerRenderer {
                         emit(onChangeCb, draftDate, force = true)
                         emit(onDoneCb, draftDate, force = true)
                     },
+                )
+                if (disabled) {
+                    // Topmost sibling wins the hit test, so this swallows
+                    // taps and wheel drags before the card underneath.
+                    Box(
+                        Modifier
+                            .matchParentSize()
+                            .pointerInput(Unit) {
+                                awaitPointerEventScope {
+                                    while (true) {
+                                        awaitPointerEvent().changes.forEach { it.consume() }
+                                    }
+                                }
+                            }
+                    )
+                }
+            }
+
+            // The trigger field draws `supporting` in its own slot; inline
+            // mode has no field, so draw it under the card instead.
+            if (!asField && supporting.isNotEmpty()) {
+                Text(
+                    text = supporting,
+                    color = if (isError) theme.destructive else theme.onSurfaceVariant,
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(start = 16.dp, top = 4.dp)
                 )
             }
         }

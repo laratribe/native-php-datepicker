@@ -10,10 +10,12 @@ use InvalidArgumentException;
 use Native\Mobile\Edge\CallbackRegistry;
 use Native\Mobile\Edge\Element;
 use Native\Mobile\UI\Concerns\ResolvesColorValues;
+use Native\Mobile\UI\Concerns\ShowsFieldErrors;
 
 class DatePicker extends Element
 {
     use ResolvesColorValues;
+    use ShowsFieldErrors;
 
     protected string $type = 'laratribe_date_picker';
 
@@ -185,6 +187,20 @@ class DatePicker extends Element
             $this->syncMode((string) ($attrs['sync-mode'] ?? $attrs['syncMode']));
         }
 
+        if (isset($attrs['supporting'])) {
+            $this->supporting((string) $attrs['supporting']);
+        }
+
+        if (array_key_exists('disabled', $attrs)) {
+            $this->disabled(filter_var($attrs['disabled'], FILTER_VALIDATE_BOOL));
+        }
+
+        // An authored `error` wins; otherwise, on a screen using
+        // `ValidatesInput`, the first message for the bound field
+        // (`error-for`, then `native:model`) turns on the error state and
+        // replaces `supporting`. Same rule as mobile-ui's own form controls.
+        $this->applyErrorAttributes($attrs);
+
         $this->applyA11yAttributes($attrs);
     }
 
@@ -336,6 +352,30 @@ class DatePicker extends Element
     public function timezone(string $timezone): static
     {
         $this->timezone = $timezone;
+
+        return $this;
+    }
+
+    /** Helper text under the trigger field; shown in the error colour while `error` is on. */
+    public function supporting(string $text): static
+    {
+        $this->pickerProps['supporting'] = $text;
+
+        return $this;
+    }
+
+    /** Flag the picker as invalid: destructive border, plus `supporting` drawn as the error message. */
+    public function error(bool $on = true): static
+    {
+        $this->pickerProps['is_error'] = $on;
+
+        return $this;
+    }
+
+    /** Greys the picker out and stops it opening or changing. */
+    public function disabled(bool $disabled = true): static
+    {
+        $this->pickerProps['disabled'] = $disabled;
 
         return $this;
     }

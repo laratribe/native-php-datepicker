@@ -1,6 +1,6 @@
 {
     "name": "laratribe/native-datepicker",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "A native date picker EDGE component for NativePHP Mobile v4 with compact (calendar) and wheel modes (SwiftUI + Jetpack Compose).",
     "type": "nativephp-plugin",
     "license": "MIT",
@@ -13,9 +13,9 @@
         "wheel-picker"
     ],
     "require": {
-        "php": "^8.2",
-        "nativephp/mobile": "^4.0",
-        "nativephp/mobile-ui": "^0.8"
+        "php": "^8.3",
+        "nativephp/mobile": "^4.7",
+        "nativephp/mobile-ui": "^0.9"
     },
     "autoload": {
         "psr-4": {
@@ -28,7 +28,8 @@
         }
     },
     "require-dev": {
-        "pestphp/pest": "^2.0"
+        "pestphp/pest": "^3.0|^4.0|^5.0",
+        "orchestra/testbench": "^10.0|^11.0"
     },
     "scripts": {
         "test": "pest"
@@ -44,6 +45,11 @@
         },
         "branch-alias": {
             "dev-main": "1.x-dev"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
         }
     }
 }

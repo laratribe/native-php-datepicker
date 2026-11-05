@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.0
+
+- Requires PHP `^8.3` (as nativephp/mobile 4.7 does), `nativephp/mobile` `^4.7` and `nativephp/mobile-ui` `^0.9`. The 4.7 line
+  includes the 4.6.1 bridge security fix (GHSA-27jx-7m9x-fx5c).
+- Validation errors: on a screen using `ValidatesInput`, the picker shows the
+  first message for its `native:model` field (or `error-for`). The trigger field
+  gets a destructive border, the message replaces `supporting`, and the message
+  is used as the a11y hint. This uses mobile-ui's `ShowsFieldErrors`, the same
+  rule its own form controls follow.
+- New `supporting`, `error` and `disabled` attributes on both platforms.
+- The test suite now runs on its own using Orchestra Testbench and Pest 3–5.
+
 ## 1.0.0
 
 - Initial release: a native date picker EDGE component for NativePHP Mobile v4,

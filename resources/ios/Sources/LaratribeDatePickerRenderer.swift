@@ -40,6 +40,13 @@ struct LaratribeDatePickerRenderer: View {
         let a11yLabel = props.getString("a11y_label")
         let a11yHint = props.getString("a11y_hint")
         let serverValue = props.getString("value")
+        let isError = props.getBool("is_error", default: false)
+        let supporting = props.getString("supporting")
+        let disabled = props.getBool("disabled", default: false)
+        // Error text rides the a11y hint unless an explicit hint is set —
+        // same convention as mobile-ui's own form controls.
+        let errorText = (isError && !supporting.isEmpty) ? supporting : ""
+        let effectiveA11yHint = a11yHint.isEmpty ? errorText : a11yHint
 
         let dialogCard = color(props.getString("color_card"), fallback: Self.hexColor("#FFFFFF") ?? .white)
         let dialogBorder = color(props.getString("color_border"), fallback: Self.hexColor("#79747E") ?? .gray)
@@ -89,9 +96,11 @@ struct LaratribeDatePickerRenderer: View {
                     .padding(.vertical, 11)
                     .background(
                         RoundedRectangle(cornerRadius: theme.radiusMd, style: .continuous)
-                            .stroke(theme.outline, lineWidth: 1)
+                            .stroke(isError ? theme.destructive : theme.outline, lineWidth: 1)
                     )
                 }
+                .disabled(disabled)
+                .opacity(disabled ? 0.6 : 1.0)
             } else {
                 pickerCard(
                     isWheel: isWheel,
@@ -120,6 +129,14 @@ struct LaratribeDatePickerRenderer: View {
                         emit(onDoneCb, draftDate, pattern: pattern, force: true)
                     }
                 )
+                .disabled(disabled)
+                .opacity(disabled ? 0.6 : 1.0)
+            }
+
+            if !supporting.isEmpty {
+                Text(supporting)
+                    .font(.system(size: theme.fontSm))
+                    .foregroundStyle(isError ? theme.destructive : theme.onSurfaceVariant)
             }
         }
         .sheet(isPresented: $showSheet, onDismiss: {
@@ -197,7 +214,7 @@ struct LaratribeDatePickerRenderer: View {
             }
         }
         .accessibilityLabel(a11yLabel.isEmpty ? label : a11yLabel)
-        .accessibilityHint(a11yHint)
+        .accessibilityHint(effectiveA11yHint)
         .accessibilityValue(committed)
     }
 

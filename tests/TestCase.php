@@ -1,0 +1,35 @@
+<?php
+
+namespace Laratribe\DatePicker\Tests;
+
+use Illuminate\Support\Facades\Blade;
+use Laratribe\DatePicker\Components\DatePicker as DatePickerComponent;
+use Laratribe\DatePicker\DatePickerServiceProvider;
+use Laratribe\DatePicker\Elements\DatePicker;
+use Native\Mobile\Edge\ElementRegistry;
+use Native\Mobile\NativeServiceProvider;
+use Native\Mobile\UI\NativeUIServiceProvider;
+use Orchestra\Testbench\TestCase as Orchestra;
+
+abstract class TestCase extends Orchestra
+{
+    protected function getPackageProviders($app): array
+    {
+        return [
+            NativeServiceProvider::class,
+            NativeUIServiceProvider::class,
+            DatePickerServiceProvider::class,
+        ];
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // In an app, core reads nativephp.json from vendor/ through its
+        // PluginRegistry. This package isn't installed into vendor/ while
+        // its own suite runs, so register the component the same way here.
+        ElementRegistry::register('laratribe_date_picker', DatePicker::class);
+        Blade::component('native-laratribe-date-picker', DatePickerComponent::class);
+    }
+}
