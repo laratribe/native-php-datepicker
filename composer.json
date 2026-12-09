@@ -15,7 +15,7 @@
     "require": {
         "php": "^8.3",
         "nativephp/mobile": "^4.7",
-        "nativephp/mobile-ui": "^0.9"
+        "nativephp/mobile-ui": "^0.9 || ^0.10 || ^0.11"
     },
     "autoload": {
         "psr-4": {

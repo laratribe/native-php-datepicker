@@ -1,11 +1,10 @@
 # Native Date Picker for NativePHP Mobile
 
-[![Latest Version on Packagist](https://img.shields.io/packagist/v/laratribe/native-datepicker.svg?style=flat-square)](https://packagist.org/packages/laratribe/native-datepicker)
-[![GitHub Tests](https://img.shields.io/github/actions/workflow/status/laratribe/native-php-datepicker/tests.yml?branch=main&label=tests&style=flat-square)](https://github.com/laratribe/native-php-datepicker/actions)
-[![Total Downloads](https://img.shields.io/packagist/dt/laratribe/native-datepicker.svg?style=flat-square)](https://packagist.org/packages/laratribe/native-datepicker)
-[![License](https://img.shields.io/packagist/l/laratribe/native-datepicker.svg?style=flat-square)](LICENSE)
-[![NativePHP Mobile](https://img.shields.io/badge/NativePHP%20Mobile-v4.7-blue.svg?style=flat-square)](https://nativephp.com/docs/mobile/4)
-[![PHP Version](https://img.shields.io/badge/PHP-%5E8.3-777BB4.svg?style=flat-square)](https://php.net)
+**Package:** `laratribe/native-datepicker` on [Packagist](https://packagist.org/packages/laratribe/native-datepicker)  
+**License:** MIT  
+**NativePHP Mobile:** `^4.7`  
+**nativephp/mobile-ui:** `0.9`, `0.10` and `0.11`  
+**PHP:** `8.3` or later (tested on 8.3, 8.4 and 8.5)
 
 A native date picker **EDGE component** for [NativePHP Mobile v4](https://nativephp.com/docs/mobile/4). It renders real, high-performance native OS controls on both iOS and Android—**not a web view or HTML input**.
 
@@ -36,11 +35,11 @@ A native date picker **EDGE component** for [NativePHP Mobile v4](https://native
 
 ## 📋 Requirements
 
-| Dependency | Minimum Version |
+| Dependency | Supported Versions |
 | --- | --- |
-| **PHP** | `^8.3` |
+| **PHP** | `^8.3` (8.3, 8.4, 8.5) |
 | **NativePHP Mobile** | `^4.7` |
-| **nativephp/mobile-ui** | `^0.9` |
+| **nativephp/mobile-ui** | `0.9`, `0.10`, `0.11` |
 | **iOS** | `16.0+` |
 | **Android** | `API 26+` (Android 8.0 Oreo) |
 

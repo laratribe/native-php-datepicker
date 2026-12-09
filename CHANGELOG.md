@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Supports `nativephp/mobile-ui` `^0.9`, `^0.10` and `^0.11` (the latest release and the two before it).
+- Supports PHP 8.3 and later.
+- README: replaced the badges with plain text, because they broke the
+  NativePHP plugin details page.
+- Tests register the element before the app boots, as nativephp/mobile 4.9
+  locks the element registry after boot. CI now also runs against each
+  supported mobile-ui version.
+
 ## 1.1.0
 
 - Requires PHP `^8.3` (as nativephp/mobile 4.7 does), `nativephp/mobile` `^4.7` and `nativephp/mobile-ui` `^0.9`. The 4.7 line
