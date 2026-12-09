@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.1
 
 - Supports `nativephp/mobile-ui` `^0.9`, `^0.10` and `^0.11` (the latest release and the two before it).
 - Supports PHP 8.3 and later.

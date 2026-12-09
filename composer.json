@@ -1,6 +1,6 @@
 {
     "name": "laratribe/native-datepicker",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "A native date picker EDGE component for NativePHP Mobile v4 with compact (calendar) and wheel modes (SwiftUI + Jetpack Compose).",
     "type": "nativephp-plugin",
     "license": "MIT",
